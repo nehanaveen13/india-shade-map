@@ -73,6 +73,8 @@ def read_roads(city):
             cls = shade.road_class(props.get("highway"))
             if cls not in shade.HALF_WIDTH or props.get("tunnel") in ("yes", "building_passage"):
                 continue
+            if props.get("bridge") in ("yes", "viaduct") or "flyover" in (props.get("name") or "").lower():
+                continue                              # nobody walks a flyover, and the trees are below it
             yield cls, props.get("name:en") or props.get("name") or "", np.array(feat["geometry"]["coordinates"], float)
 
 

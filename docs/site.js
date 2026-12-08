@@ -52,24 +52,24 @@
 
   await new Promise(r => map.loaded() ? r() : map.once('load', r));
   map.addSource('streets', { type: 'vector', url: 'pmtiles://' + new URL('data/bengaluru.pmtiles', location.href).href });
-  const width = ['interpolate', ['exponential', 1.6], ['zoom'],
-    10, ['match', ['get', 'c'], 0, 1.6, 1, 1.1, 0.7],
-    13, ['match', ['get', 'c'], 0, 3, 1, 2.4, 2, 1.8, 1.2],
-    16, ['match', ['get', 'c'], 0, 9, 1, 7, 2, 6, 4.5],
-    18, ['match', ['get', 'c'], 0, 22, 1, 18, 2, 15, 11]];
+  const cls = (a, b, c, d) => ['match', ['get', 'c'], 0, a, 1, b, 2, c, d];
+  const width = extra => ['interpolate', ['exponential', 1.6], ['zoom'],
+    10, ['+', cls(1.6, 1.1, 0.7, 0.7), extra], 13, ['+', cls(3, 2.4, 1.8, 1.2), extra],
+    16, ['+', cls(9, 7, 6, 4.5), extra], 18, ['+', cls(22, 18, 15, 11), extra]];
   map.addLayer({ id: 'casing', type: 'line', source: 'streets', 'source-layer': 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
-    paint: { 'line-color': 'rgba(0,0,0,.55)', 'line-width': ['+', width, 2] } });
+    paint: { 'line-color': 'rgba(0,0,0,.55)', 'line-width': width(2) } });
   map.addLayer({ id: 'streets', type: 'line', source: 'streets', 'source-layer': 'streets', layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': colourExpr(), 'line-width': width, 'line-opacity': 0.95 } });
+    paint: { 'line-color': colourExpr(), 'line-width': width(0), 'line-opacity': 0.95 } });
   map.addSource('pick', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({ id: 'pick', type: 'line', source: 'pick', layout: { 'line-cap': 'round' },
-    paint: { 'line-color': '#fff', 'line-width': ['+', width, 5], 'line-opacity': 0.9, 'line-gap-width': 0 } }, 'streets');
+    paint: { 'line-color': '#fff', 'line-width': width(5), 'line-opacity': 0.9, 'line-gap-width': 0 } }, 'streets');
   map.addLayer({ id: 'labels', type: 'raster', source: 'labels' });
 
   function sunLine() {
     const [el, az] = city.sun[slot()], dir = compass(az), when = `${MONTHS[state.month]}, ${HOURS[state.hour]}`;
     const how = el >= 80 ? 'almost straight overhead, so only a tree right above you gives shade'
       : el >= 60 ? `high, a little to the ${dir}, so shadows are short`
+      : el >= 45 ? `partway up in the ${dir}, so trees on the ${dir} side of a street shade part of it`
       : `low in the ${dir}, so trees on the ${dir} side of a street throw long shadows across it`;
     $('sunline').innerHTML = `<b>${when}:</b> the sun is ${Math.round(el)}° up, ${how}.` +
       `<small>Across Bengaluru, ${Math.round(city.mean[slot()])}% of street edges are in tree shade, and ${Math.round(city.no_shade[slot()])}% of streets have almost none.</small>`;
@@ -89,7 +89,7 @@
     });
     const ll = `${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
     $('card').innerHTML = `<button class="close" id="close" aria-label="Close">&times;</button><h2>${p.n || 'Unnamed street'}</h2>` +
-      `<p class="note">This stretch, about ${Math.round(p.len / 10) * 10 || 120} m long</p>` +
+      `<p class="note">This stretch of the street</p>` +
       `<p class="big">${now}%<small>in tree shade, ${MONTHS[state.month]} at ${HOURS[state.hour]}</small></p>` +
       grid + '</div><p class="note">Its whole year: yellow is open sun, green is shade.</p>' +
       `<div class="facts"><div><b>${p.t}%</b><span>has a tree overhead</span></div><div><b>${p.r}%</b><span>of Bengaluru streets are less shady at noon</span></div></div>` +
