@@ -23,6 +23,7 @@
         { id: 'dark', type: 'raster', source: 'dark' },
         { id: 'sat', type: 'raster', source: 'sat', layout: { visibility: 'none' } }] }
   });
+  const ready = new Promise(r => map.once('load', r));   // listen now: the data may arrive after the map has loaded
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.AttributionControl({ compact: true,
@@ -50,7 +51,7 @@
   const colourExpr = () => ['interpolate', ['linear'], shadeExpr(), 0, '#f9d949', 7, '#8fcf7a', 15, '#1b7837'];
   const compass = b => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.floor(((b + 22.5) % 360) / 45)];
 
-  await new Promise(r => map.loaded() ? r() : map.once('load', r));
+  await ready;
   map.addSource('streets', { type: 'vector', url: 'pmtiles://' + new URL('data/bengaluru.pmtiles', location.href).href });
   const cls = (a, b, c, d) => ['match', ['get', 'c'], 0, a, 1, b, 2, c, d];
   const width = extra => ['interpolate', ['exponential', 1.6], ['zoom'],
