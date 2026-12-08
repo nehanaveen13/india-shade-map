@@ -32,12 +32,12 @@
 
   let city, places = [];
   try {
-    city = await fetch('data/bengaluru.json').then(r => { if (!r.ok) throw new Error('no data'); return r.json(); });
+    city = await fetch('data/bengaluru.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('no data'); return r.json(); });
   } catch (e) {
     $('sunline').innerHTML = '<b>The street scores are being worked out.</b><small>Check back in a little while.</small>';
     return;
   }
-  fetch('data/bengaluru_places.json').then(r => r.json()).then(p => { places = p; }).catch(() => {});
+  fetch(`data/bengaluru_places.json?v=${city.updated}-${city.pieces}`).then(r => r.json()).then(p => { places = p; }).catch(() => {});
   $('stats').textContent = `${city.pieces.toLocaleString('en-IN')} street pieces, ${city.km.toLocaleString('en-IN')} km of streets. ` +
     `${city.tree_cover}% of street edges have a tree overhead. Updated ${city.updated}.`;
 
@@ -53,7 +53,9 @@
   const compass = b => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.floor(((b + 22.5) % 360) / 45)];
 
   await ready;
-  map.addSource('streets', { type: 'vector', url: 'pmtiles://' + new URL('data/bengaluru.pmtiles', location.href).href });
+  map.addSource('streets', { type: 'vector', 
+    // The build stamp in the address makes browsers fetch fresh tiles after every rebuild.
+    url: 'pmtiles://' + new URL(`data/bengaluru.pmtiles?v=${city.updated}-${city.pieces}`, location.href).href });
   const cls = (a, b, c, d) => ['match', ['get', 'c'], 0, a, 1, b, 2, c, d];
   const width = extra => ['interpolate', ['exponential', 1.6], ['zoom'],
     10, ['+', cls(1.6, 1.1, 0.7, 0.7), extra], 13, ['+', cls(3, 2.4, 1.8, 1.2), extra],
