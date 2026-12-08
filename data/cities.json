@@ -1,0 +1,9 @@
+{
+  "bengaluru": {
+    "name": "Bengaluru",
+    "bbox": [77.44, 12.82, 77.80, 13.16],
+    "boundary": "data/bengaluru_boundary.json",
+    "geofabrik": "southern-zone",
+    "centre": [77.5946, 12.9716]
+  }
+}
