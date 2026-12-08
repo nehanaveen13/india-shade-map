@@ -2,38 +2,64 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How much shade does your street have?</title>
-<meta name="description" content="How hot India gets in summer, and how much shade every Bengaluru street has at 9 am, noon and 4 pm. Coming March 2027.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How much shade does your street have? Bengaluru, every month of the year</title>
+<meta name="description" content="Tree shade on every Bengaluru street at 9 am, noon and 4 pm, for every month of the year. Find your street and see how it changes with the sun.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How much shade does your street have?">
+<meta property="og:description" content="Tree shade on every Bengaluru street, for every month of the year.">
+<meta property="og:url" content="https://nehanaveen13.github.io/india-shade-map/">
 <meta name="theme-color" content="#14201a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314201a'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23f2b544'/%3E%3Ccircle cx='13' cy='17' r='8' fill='%236fbf73'/%3E%3Crect x='12' y='22' width='2.5' height='6' fill='%236fbf73'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Public+Sans:wght@400;500&display=swap">
-<style>
-  :root { --bg: #14201a; --ink: #eef2ec; --quiet: #a9b8ad; --sun: #f2b544; --leaf: #6fbf73; }
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
-         background: var(--bg); color: var(--ink); font: 17px/1.55 "Public Sans", system-ui, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 48px 24px; }
-  h1 { font: 700 clamp(30px, 6vw, 46px)/1.1 "Familjen Grotesk", sans-serif; margin: 0 0 16px; }
-  h1 span { color: var(--leaf); }
-  p { color: var(--quiet); margin: 0 0 16px; }
-  .when { display: inline-block; margin: 8px 0 24px; padding: 6px 12px; border-radius: 999px;
-          background: rgba(242,181,68,.14); color: var(--sun); font-weight: 500; font-size: 15px; }
-  footer { max-width: 640px; margin: 0 auto; padding: 24px; color: var(--quiet); font-size: 14px; }
-  a { color: var(--ink); }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="site.css?v=1">
 </head>
 <body>
-<main>
-  <h1>How much <span>shade</span> does your street have?</h1>
-  <div class="when">Coming 1 March 2027, before the heat</div>
-  <p>A map of how hot the ground gets across India in summer, and how much shade every Bengaluru street has at 9 am, noon and 4 pm, from trees and from buildings.</p>
-  <p>Every street will show its shade, its ground temperature, and how it ranks in the city, with a satellite view and Street View so you can check it yourself.</p>
-</main>
-<footer>
-  By Neha Naveen. More: <a href="https://nehanaveen13.github.io/bengaluru-lost-lakes/">Bengaluru's lost lakes</a> ·
-  <a href="https://nehanaveen13.github.io/india-bloom-calendar/">India bloom calendar</a>
-</footer>
+<div id="map" role="region" aria-label="Map of Bengaluru streets coloured by tree shade"></div>
+
+<aside id="panel">
+  <header>
+    <h1>How much <span>shade</span> does your street have?</h1>
+    <p class="sub">Bengaluru, every month of the year</p>
+  </header>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="Find an area or a main road" autocomplete="off" aria-label="Find an area or a main road">
+    <button id="locate" title="Go to where I am" aria-label="Go to where I am">&#9678;</button>
+    <ul id="hits" hidden></ul>
+  </div>
+
+  <div class="row controls">
+    <button id="play" class="round" aria-label="Play through the year" title="Play through the year">&#9654;</button>
+    <div id="months" role="radiogroup" aria-label="Month"></div>
+  </div>
+  <div class="row">
+    <div id="hours" class="seg" role="radiogroup" aria-label="Time of day"></div>
+    <div id="base" class="seg" role="radiogroup" aria-label="Background">
+      <button role="radio" data-base="map" aria-checked="true">Map</button><button role="radio" data-base="sat" aria-checked="false">Satellite</button>
+    </div>
+  </div>
+
+  <p id="sunline" aria-live="polite"></p>
+  <div class="legend"><span>No shade</span><i></i><span>Full shade</span></div>
+
+  <section id="card" hidden></section>
+  <section id="lists"></section>
+
+  <footer>
+    <p><b>Tree shade only, for now.</b> Building shadows come next, so real shade at 9 am and 4 pm is higher on built-up streets.</p>
+    <p id="stats"></p>
+    <p>By Neha Naveen. Trees: Meta and WRI canopy height. Streets: &copy; OpenStreetMap contributors. Basemap and imagery: Esri, Maxar, Earthstar Geographics.
+    <a href="https://github.com/nehanaveen13/india-shade-map#readme" target="_blank" rel="noopener">How it works</a></p>
+    <p>More: <a href="https://nehanaveen13.github.io/bengaluru-lost-lakes/">Bengaluru's lost lakes</a> · <a href="https://nehanaveen13.github.io/india-bloom-calendar/">India bloom calendar</a></p>
+  </footer>
+</aside>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/pmtiles.js"></script>
+<script src="site.js?v=1"></script>
 </body>
 </html>
