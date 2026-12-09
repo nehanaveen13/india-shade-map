@@ -53,6 +53,7 @@
   });
   const ready = new Promise(r => map.once('style.load', r));   // listen now: the data may arrive after the map has loaded. Not 'load', which waits for the basemap tiles.
   map.touchZoomRotate.disableRotation();
+  ready.then(() => { const credit = document.querySelector('.maplibregl-ctrl-attrib'); if (credit && innerWidth <= 820) { credit.classList.remove('maplibregl-compact-show'); credit.removeAttribute('open'); } });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
   map.addControl(new maplibregl.AttributionControl({ compact: true,
     customAttribution: 'Canopy: Meta and WRI. Wards: DataMeet. Imagery: Esri, Maxar' }));
