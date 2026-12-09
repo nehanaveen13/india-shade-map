@@ -3,66 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How shady is your street? Bengaluru, every month of the year</title>
-<meta name="description" content="Tree shade on every Bengaluru street at 9 am, noon and 4 pm, for every month of the year. Find your street and watch its shade move with the sun.">
+<title>How shady is your street? Tree shade on every Bengaluru street</title>
+<meta name="description" content="Tree shade on every Bengaluru street and in every ward, at 9 am, noon and 4 pm, for every month of the year. Find your ward's rank and the shadiest streets near you.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="How shady is your street?">
-<meta property="og:description" content="Tree shade on every Bengaluru street, for every month of the year.">
+<meta property="og:description" content="Tree shade on every Bengaluru street and in every ward, for every month of the year.">
 <meta property="og:url" content="https://nehanaveen13.github.io/india-shade-map/">
 <meta name="theme-color" content="#FFD23F">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFD23F'/%3E%3Ccircle cx='23' cy='9' r='5' fill='%23FF5A36' stroke='%2326233A' stroke-width='1.6'/%3E%3Ccircle cx='13' cy='16' r='8' fill='%232EC4B6' stroke='%2326233A' stroke-width='1.6'/%3E%3Cpath d='M13 22v6' stroke='%2326233A' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFD23F'/%3E%3Cpath d='M0 22 32 15v10a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z' fill='%23123F52'/%3E%3Ccircle cx='22' cy='9' r='5' fill='%23FF5A36'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="site.css?v=9">
 </head>
 <body>
-<div id="map" role="region" aria-label="Map of Bengaluru streets coloured by tree shade"></div>
-
-<aside id="panel">
- <div class="sunny">
-  <header>
-    <h1>How shady is your street?</h1>
-    <p class="sub">Bengaluru, every month of the year</p>
-  </header>
-
-  <div class="search">
-    <input id="q" type="search" placeholder="Find an area or a main road" autocomplete="off" aria-label="Find an area or a main road">
-    <button id="locate" class="go" aria-label="Go to where I am" title="Go to where I am">Near me</button>
-    <ul id="hits" hidden></ul>
-  </div>
-
-  <div id="sky" aria-label="Pick a time of day"></div>
-
-  <div class="row months-row">
-    <button id="play" class="round" aria-label="Play through the year" title="Play through the year">&#9654;</button>
-    <div id="months" role="radiogroup" aria-label="Month"></div>
-  </div>
-
-  <p id="sunline" aria-live="polite"></p>
-  <div class="legend"><span>Open sun</span><i></i><span>Full shade</span></div>
- </div>
-
- <div class="shady">
-  <section id="card" hidden></section>
-  <section id="lists"></section>
-
-  <footer>
+<main id="stage">
+  <div id="map" role="region" aria-label="Map of Bengaluru coloured by tree shade"></div>
+  <p id="hint" aria-live="polite"></p>
+  <div id="mapui">
     <div id="base" class="seg" role="radiogroup" aria-label="Background">
       <button role="radio" data-base="map" aria-checked="true">Map</button><button role="radio" data-base="sat" aria-checked="false">Satellite</button>
     </div>
-    <p><b>Tree shade only, for now.</b> Building shadows come next, so real shade at 9 am and 4 pm is higher on built-up streets.</p>
-    <p id="stats"></p>
-    <p>Made by Neha Naveen. Trees from Meta and WRI's canopy height map. Streets &copy; OpenStreetMap contributors. Basemap and imagery from Esri, Maxar and Earthstar Geographics.
-    <a href="https://github.com/nehanaveen13/india-shade-map#readme" target="_blank" rel="noopener">How it works</a></p>
-    <p>More maps: <a href="https://nehanaveen13.github.io/india-bloom-calendar/">What's blooming?</a> and <a href="https://nehanaveen13.github.io/bengaluru-lost-lakes/">Bengaluru's lost lakes</a></p>
-  </footer>
- </div>
+    <div id="legend"></div>
+  </div>
+</main>
+
+<aside id="panel">
+  <div class="sunny">
+    <header>
+      <h1>How shady is your street?</h1>
+      <p class="sub">Tree shade on every street in Bengaluru, at any time of year.</p>
+    </header>
+
+    <div class="search">
+      <input id="q" type="search" placeholder="Search a ward, area or road" autocomplete="off" aria-label="Search a ward, area or road">
+      <button id="locate" class="go" title="Show the shade around me">Near me</button>
+      <ul id="hits" hidden></ul>
+    </div>
+
+    <div id="sky" aria-label="Pick a time of day"></div>
+
+    <div class="when">
+      <button id="play" class="round" aria-label="Play through the year" title="Play through the year">&#9654;</button>
+      <div id="months" role="radiogroup" aria-label="Month"></div>
+    </div>
+
+    <p id="sunline" aria-live="polite"></p>
+  </div>
+
+  <div class="shady">
+    <section id="card" hidden></section>
+    <nav id="tabs" class="tabs" role="tablist" aria-label="What to look at">
+      <button role="tab" data-tab="findings" aria-selected="true">What it shows</button>
+      <button role="tab" data-tab="wards" aria-selected="false">Wards</button>
+      <button role="tab" data-tab="streets" aria-selected="false">Streets</button>
+    </nav>
+    <section id="view"></section>
+
+    <footer>
+      <p><b>Tree shade only, for now.</b> Building shadows come next, so real shade at 9 am and 4 pm is higher on built-up streets.</p>
+      <p id="stats"></p>
+      <p>Made by Neha Naveen. Trees from Meta and WRI's canopy height map. Streets and place names &copy; OpenStreetMap contributors, map tiles by OpenFreeMap. Ward shapes (2012) from DataMeet. Imagery from Esri, Maxar and Earthstar Geographics.
+      <a href="https://github.com/nehanaveen13/india-shade-map#readme" target="_blank" rel="noopener">How it works</a></p>
+      <p>More maps: <a href="https://nehanaveen13.github.io/india-bloom-calendar/">What's blooming?</a> and <a href="https://nehanaveen13.github.io/bengaluru-lost-lakes/">Bengaluru's lost lakes</a></p>
+    </footer>
+  </div>
 </aside>
+<div id="toast" role="status" hidden></div>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/pmtiles.js"></script>
-<script src="site.js?v=6"></script>
+<script src="site.js?v=9"></script>
 </body>
 </html>
