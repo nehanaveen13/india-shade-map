@@ -11,6 +11,8 @@ Writes data/clean/<city>_streets.geojsonl (for the map tiles),
 docs/data/<city>.json (city summary) and docs/data/<city>_places.json (search).
 """
 
+import csv
+import gzip
 import json
 import sys
 from collections import defaultdict
@@ -147,6 +149,15 @@ def main(city):
                     "geometry": {"type": "LineString",
                                  "coordinates": [[round(a, 6), round(b, 6)] for a, b in zip(lng, lat)]}}
             f.write(json.dumps(feat, separators=(",", ":")) + "\n")
+
+    # One row per piece, small enough to keep in git, so the ward scores can be rebuilt without the big canopy file.
+    with gzip.open(CLEAN / f"{city}_pieces.csv.gz", "wt", newline="") as f:
+        out = csv.writer(f)
+        out.writerow(["lng", "lat", "metres", "tree", "class", "name", "shade"])
+        for i in np.flatnonzero(inside):
+            out.writerow([round(float(mid_lng[i]), 5), round(float(mid_lat[i]), 5), int(round(lengths[i])),
+                          int(round(100 * tree[i])), CLASS_CODE.get(classes[i], 3), names[i] or "",
+                          "".join(f"{int(round(100 * v)):02x}" for v in shares[i])])
 
     # Named streets: length-weighted shade, for the lists and the search box.
     groups = defaultdict(list)

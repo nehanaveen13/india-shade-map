@@ -79,3 +79,18 @@ def test_hex_and_mercator_round_trip():
     lng, lat = shade.to_lnglat(x, y)
     assert abs(lng[0] - 77.59) < 1e-9 and abs(lat[0] - 12.97) < 1e-9
     assert shade.road_class("primary_link") == "primary"
+
+
+def test_ward_scores_weight_by_length():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("wards", Path(__file__).resolve().parents[1] / "scripts" / "03_wards.py")
+    wards = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wards)
+    square = lambda x: {"geometry": {"type": "Polygon", "coordinates": [[[x, 0], [x + 1, 0], [x + 1, 1], [x, 1], [x, 0]]]}}
+    lng, lat = np.array([0.5, 0.6, 1.5]), np.array([0.5, 0.5, 0.5])
+    metres, tree = np.array([300.0, 100.0, 400.0]), np.array([80.0, 0.0, 10.0])
+    shade_ = np.vstack([np.full(36, 80.0), np.zeros(36), np.full(36, 10.0)])
+    a, b, c = wards.ward_scores([square(0), square(1), square(5)], lng, lat, metres, tree, shade_, ["Shady Road", "", "Bare Road"])
+    assert a["km"] == 0.4 and a["shade"][0] == 60.0 and a["tree"] == 60.0      # 300 m at 80% and 100 m at 0%
+    assert a["bare"] == 25 and a["shadiest"] == ["Shady Road", 80]
+    assert b["barest"] == ["Bare Road", 10] and c is None

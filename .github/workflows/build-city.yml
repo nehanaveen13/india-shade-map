@@ -22,6 +22,7 @@ jobs:
       - run: python -m pytest -q
       - run: python scripts/01_fetch.py bengaluru
       - run: python scripts/02_street_shade.py bengaluru
+      - run: python scripts/03_wards.py bengaluru
       - name: Cut map tiles
         run: |
           tippecanoe -o docs/data/bengaluru.pmtiles -l streets -Z9 -z14 \
@@ -32,6 +33,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f docs/data
+          git add -f docs/data data/clean/bengaluru_pieces.csv.gz
           git commit -q -m "Update Bengaluru street shade" || echo "nothing new"
           git pull -q --rebase && git push -q
