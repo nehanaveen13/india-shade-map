@@ -55,7 +55,7 @@
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
   map.addControl(new maplibregl.AttributionControl({ compact: true,
-    customAttribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a>. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>. Canopy: Meta and WRI. Wards: DataMeet. Imagery: Esri, Maxar' }));
+    customAttribution: 'Canopy: Meta and WRI. Wards: DataMeet. Imagery: Esri, Maxar' }));
 
   let city, places = [], wards = [];
   const get = (url, opt) => fetch(url, opt).then(r => { if (!r.ok) throw new Error(url); return r.json(); });
@@ -112,7 +112,7 @@
   }
   map.addSource('streets', { type: 'vector',
     // The build stamp in the address makes browsers fetch fresh tiles after every rebuild.
-    url: 'pmtiles://' + new URL(`data/bengaluru.pmtiles?v=${stamp}`, location.href).href });
+    url: 'pmtiles://' + new URL(`data/bengaluru.pmtiles?v=${stamp}`, document.baseURI).href });
   const cls = (a, b, c, e) => ['match', ['get', 'c'], 0, a, 1, b, 2, c, e];
   const width = extra => ['interpolate', ['exponential', 1.6], ['zoom'],
     10, ['+', cls(1.7, 1.2, 0.8, 0.8), extra], 13, ['+', cls(3.2, 2.6, 2, 1.4), extra],
