@@ -10,6 +10,7 @@ and its shadiest and barest named streets.
 import csv
 import gzip
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -20,6 +21,7 @@ import shapely
 ROOT = Path(__file__).resolve().parents[1]
 MIN_STREET_M = 300      # a named street needs this much length inside a ward to be listed
 MIN_WARD_KM = 5         # wards with fewer street km than this are not ranked
+SKIP = re.compile(r"underpass|flyover|bridge|tunnel", re.I)   # nobody expects trees over these
 
 
 def read_pieces(path):
@@ -51,7 +53,7 @@ def ward_scores(wards, lng, lat, metres, tree, shade, names):
         by_name = defaultdict(lambda: [0.0, 0.0])
         noon = shade[mine][:, 1::3].mean(axis=1)
         for i, length, n in zip(mine, m, noon):
-            if names[i]:
+            if names[i] and not SKIP.search(names[i]):
                 by_name[names[i]][0] += length
                 by_name[names[i]][1] += length * n
         streets = sorted(((nm, v[1] / v[0], v[0]) for nm, v in by_name.items() if v[0] >= MIN_STREET_M), key=lambda s: s[1])
