@@ -1,17 +1,44 @@
-# How much shade does your street have?
+# How shady is your street?
 
 By Neha Naveen
 
-Which streets can you actually walk at noon? I scored every street in Bengaluru for tree shade, for every month of the year, at 9 am, noon and 4 pm. Other Indian cities come next.
+Bengaluru is a city people want to walk in and mostly can't at midday. Whether you can depends on one thing nobody publishes: how much of your street is under a tree. This site scores **every street and every ward in Bengaluru for tree shade**, for every month of the year, at 9 am, noon and 4 pm, so you can answer "how shady is my area, and when should I walk?"
 
-**[Open the live map](https://nehanaveen13.github.io/india-shade-map/)**. Find your area, pick a month and a time, tap a street to see its whole year.
+**[Open the live site](https://nehanaveen13.github.io/india-shade-map/)**
+
+## What you can do with it
+
+| You want to | The site gives you |
+|---|---|
+| See the city at a glance | All 198 wards coloured by shade, on a real street map |
+| Know where your ward stands | A scorecard: its shade right now, its rank out of 198, how it compares with the city, and its shadiest and barest street |
+| Look at your own street | Zoom in and every street is coloured. Tap one for its shade this month, the best time of day to walk it, and its whole year |
+| Find a shady way nearby | "Near me", and a list of the shadiest and barest streets on screen that follows the map as you move |
+| Understand why | A sky drawing with the sun at its real height for the month and hour, and the tree's shadow to match |
+| Get the point quickly | "What it shows": the five findings, each with a button that takes the map there |
+| Check it yourself | A satellite view, and a Street View button on every street |
+| Send it to someone | Every ward and street has its own link |
+
+## Decisions, and what I got wrong first
+
+1. **Lines on a blank page mean nothing.** The first versions drew 1,50,000 coloured street pieces on an empty background. Zoomed out it was spaghetti, zoomed in you couldn't tell where you were. Now there is a real map underneath (neighbourhood names, parks, lakes, road names), wards when you're zoomed out and streets when you're zoomed in.
+2. **People think in areas before streets.** "Is Koramangala shadier than HSR?" is the first question, so wards came in, with a rank. The street view is the second step.
+3. **One month is not an answer.** The first plan was April only. The sun's angle changes the answer through the year, so every street has 36 scores (12 months, 3 times of day).
+4. **Lead with what it means.** A map is not a finding. The site opens on five plain statements drawn from the data, each of which moves the map.
+5. **Say what it can't do.** Tree shade only, from a tree map that is a few years old. Both are stated on the site, with a satellite view to check against.
+6. **Cut for now:** building shadows, more cities, and a shady walking route between two places. The route is the feature I'd most like next, and it needs a routing engine this site doesn't have.
+
+## How I'd know it's working
+
+The number to watch is **how many visitors open a ward or street card**, because that is the moment the site becomes about their place. After that: how many use "Near me", and how many shared links get opened. None of this is measured yet. The site has no tracking, and a cookie-free counter is on the list below.
 
 ## What I found
 
 1. **Only 13% of Bengaluru's street edges have a tree overhead.** That's across 13,764 km of streets, cut into 1,49,816 pieces of about 120 m each.
 2. **At noon, more than 6 in 10 streets have almost no tree shade** (less than a tenth of the street shaded), in every month of the year.
 3. **Noon shade barely changes with the seasons, mornings and evenings do.** The Bengaluru sun is high at noon all year (54° up in December, 84° in April), so only a tree right above you helps, and that's about 13% of street edges in any month. At 9 am it's 18% in January against 15% in May, and at 4 pm 19% in December against 15% in July, because a low winter sun makes trees throw longer shadows.
-4. **The shadiest long streets:** New BEL Road (6.5 km, 74% shaded at noon), Jeevaraj Alva Road, Mosque Road and T. Mariyappa Road. **The barest** have no tree shade at all: Begur-Hulimavu Road, Swamy Vivekananda Road, Malleshpalya Main Road.
+4. **Where you live decides it.** Aramane Nagara (the Palace Orchards and Sadashivanagar area) is the shadiest ward, with 48% of its street edges in tree shade at noon. Koramangala and Pattabhiram Nagar follow at 43%. Anjanapura, Mangammanapalya, Hongasandra, Jaraganahalli and Yelchenahalli, all on the southern edge, are under 2%. The 20 shadiest wards average 35%, the 20 barest average 3%, and 61 of the 198 wards are under 10%.
+5. **The shadiest long streets:** New BEL Road (6.5 km, 74% shaded at noon), Jeevaraj Alva Road, Mosque Road and T. Mariyappa Road. **The barest** have no tree shade at all: Begur-Hulimavu Road, Swamy Vivekananda Road, Malleshpalya Main Road.
 
 | | 9 am | Noon | 4 pm |
 |---|---|---|---|
@@ -41,6 +68,8 @@ Share of street edges in tree shade, averaged over the city. Every month is in [
 
 ## What's next
 
+- A shady walking route between two places.
+- A cookie-free visit counter, so card opens and shares can be measured.
 - Building shadows, from Google's Open Buildings heights.
 - Walking 30 streets to check the scores, and comparing with the city's tree census.
 - More cities: Delhi, Mumbai, Chennai, Hyderabad, Kolkata, Pune, Ahmedabad.
@@ -53,7 +82,8 @@ Python 3.10 or newer, plus `osmium-tool` and `tippecanoe` (both in apt and Homeb
 ```
 pip install -r requirements.txt
 python scripts/01_fetch.py bengaluru          # canopy tile (about 480 MB) and OpenStreetMap streets
-python scripts/02_street_shade.py bengaluru   # the scores
+python scripts/02_street_shade.py bengaluru   # the scores, about 20 minutes
+python scripts/03_wards.py bengaluru          # roll the streets up to wards (runs in seconds, from a small file kept in the repo)
 tippecanoe -o docs/data/bengaluru.pmtiles -l streets -Z9 -z14 --drop-smallest-as-needed \
   --simplification=3 --no-tile-size-limit --force data/clean/bengaluru_streets.geojsonl
 ```
@@ -62,7 +92,7 @@ The same steps run on GitHub ([workflow](.github/workflows/build-city.yml)). Add
 
 ## Data and licences
 
-Code is MIT. Tree heights: Meta and World Resources Institute, High Resolution Canopy Height Maps. Streets: © OpenStreetMap contributors (ODbL). Basemap and satellite imagery: Esri, Maxar, Earthstar Geographics. City boundary: BBMP wards via DataMeet.
+Code is MIT. Tree heights: Meta and World Resources Institute, High Resolution Canopy Height Maps. Streets: © OpenStreetMap contributors (ODbL). Map tiles: [OpenFreeMap](https://openfreemap.org), from OpenStreetMap data. Satellite imagery: Esri, Maxar, Earthstar Geographics. Ward shapes: the 198 BBMP wards of 2012, from [DataMeet](https://github.com/datameet/Municipal_Spatial_Data) (CC BY-SA 2.5 India). The wards have since been redrawn, and these are the ones most people still know by name.
 
 Built with help from AI (Claude).
 

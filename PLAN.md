@@ -5,14 +5,19 @@ By Neha Naveen.
 ## Live now
 
 - Every Bengaluru street scored for tree shade, for all 12 months at 9 am, noon and 4 pm.
-- Map with a month switch, a play button, search by area or main road, a satellite view, and a card for each street showing its whole year, with Street View and Google Earth buttons.
+- All 198 wards scored and ranked, with a scorecard for each.
+- A real street map underneath (OpenStreetMap streets, parks, lakes and names, in the site's own colours). Wards when zoomed out, every street when zoomed in.
+- Search by ward, area or main road. "Near me". A list of the shadiest and barest streets on screen that follows the map.
+- "What it shows": five findings from the data, each with a button that moves the map.
+- A card for each street: shade now, best time of day, its whole year, Street View.
+- A link for every ward and street. Satellite view.
 - The whole build runs on GitHub with no accounts or keys.
 
 ## Next
 
-1. **Building shadows.** Shadow length = building height ÷ tan(sun elevation), from Google's Open Buildings 2.5D heights. This matters most at 9 am and 4 pm.
-2. **Checking it's right.** Walk 30 streets at noon (10 the score calls shady, 10 middling, 10 bare), photograph each, and compare. Where the BBMP tree census has reached, trees per 100 m should rise with the score.
-3. **More cities.** Delhi, Mumbai, Chennai, Hyderabad, Kolkata, Pune and Ahmedabad, each one entry in data/cities.json, then a city league table.
-4. **India heat layer, month by month,** from satellite ground temperature (MODIS and Landsat, open on Microsoft's Planetary Computer).
-5. **Reasons to come back.** Saved places, a shareable street card, a "this week vs normal" heat layer in summer, and a Zero Shadow Day post each April.
-6. **One number to grow:** visitors who come back within 4 weeks during summer.
+1. **A shady route between two places.** The feature people would use most. Needs a routing engine that can weigh streets by shade.
+2. **Measure it.** Add a cookie-free visit counter. The number to grow is the share of visitors who open a ward or street card.
+3. **Building shadows.** Shadow length = building height ÷ tan(sun elevation), from Google's Open Buildings 2.5D heights. This matters most at 9 am and 4 pm.
+4. **Checking it's right.** Walk 30 streets at noon (10 the score calls shady, 10 middling, 10 bare), photograph each, and compare.
+5. **More cities.** Delhi, Mumbai, Chennai, Hyderabad, Kolkata, Pune and Ahmedabad, each one entry in data/cities.json, then a city league table.
+6. **India heat layer, month by month,** from satellite ground temperature (MODIS and Landsat, open on Microsoft's Planetary Computer).
