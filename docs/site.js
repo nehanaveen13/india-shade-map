@@ -4,9 +4,9 @@
   const SHORT = MONTHS.map(m => m.slice(0, 3));
   const HOURS = ['9 am', 'noon', '4 pm'];
   const HEX = '0123456789abcdef';
-  const INK = '#26233A', SUN = '#FFD23F', CORAL = '#FF5A36', MINT = '#2EC4B6', DEEP = '#14506E';
+  const INK = '#1B2B33', SUN = '#FFD23F', CORAL = '#FF5A36', MINT = '#2EC4B6', DEEP = '#14506E', SHADE = '#123F52', CREAM = '#FFF7E0';
   const RAMP = [[0, [255, 90, 54]], [5, [255, 210, 63]], [10, [46, 196, 182]], [15, [20, 80, 110]]];   // open sun to full shade
-  const SKY = ['#FFE0B5', '#BFEBFF', '#FFCB77'];
+  const SKY = ['#FFD9C2', '#BDE8FF', '#FFB8A0'];
   const CITY = { centre: [77.5946, 12.9716], bounds: [[77.44, 12.82], [77.80, 13.16]] };
   const $ = id => document.getElementById(id);
   const state = { month: new Date().getMonth(), hour: 1, base: 'map', pick: null, playing: null };
@@ -82,16 +82,16 @@
   };
   $('sky').innerHTML = `<svg viewBox="0 0 380 190" role="radiogroup" aria-label="Time of day">
     <rect class="air" width="380" height="150"/>
-    <path class="path" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/>
-    <rect y="150" width="380" height="40" fill="#F4E3B1"/><line x2="380" y1="150" y2="150" stroke="${INK}" stroke-width="2"/>
-    <ellipse class="shadow" cy="158" ry="8" fill="${DEEP}" opacity=".85"/>
-    <rect x="184.5" y="116" width="11" height="36" rx="3" fill="#8A5A3B" stroke="${INK}" stroke-width="2"/>
-    <g fill="${MINT}" stroke="${INK}" stroke-width="2"><circle cx="171" cy="109" r="16"/><circle cx="209" cy="109" r="16"/><circle cx="190" cy="97" r="24"/></g>
-    <g stroke="${INK}" stroke-width="2"><path d="M262 140v10M268 140v10" stroke-linecap="round"/><rect x="258" y="124" width="14" height="19" rx="6" fill="${CORAL}"/><circle cx="265" cy="117" r="6.5" fill="#F7C9A3"/></g>
+    <path class="path" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 8"/>
+    <rect y="150" width="380" height="40" fill="${CREAM}"/>
+    <ellipse class="shadow" cy="157" ry="7" fill="${SHADE}"/>
+    <rect x="185" y="112" width="10" height="40" fill="#7A4B2E"/>
+    <g fill="${MINT}"><circle cx="171" cy="109" r="17"/><circle cx="209" cy="109" r="17"/></g><circle cx="190" cy="96" r="25" fill="#25A99D"/>
+    <path d="M262 140v11M268 140v11" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><rect x="258" y="123" width="14" height="20" rx="5" fill="${CORAL}"/><circle cx="265" cy="116" r="6.5" fill="#F2B98F"/>
     ${HOURS.map((h, i) => `<g class="spot" role="radio" tabindex="0" data-h="${i}" aria-label="${h}"><circle r="13"/>` +
-      `<rect x="${[26, 156, 286][i]}" y="160" width="68" height="23" rx="11.5" stroke="${INK}" stroke-width="2"/><text x="${[60, 190, 320][i]}" y="176">${h}</text></g>`).join('')}
-    <g class="sun"><g stroke="${INK}" stroke-width="2.4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a =>
-      `<line x1="0" y1="-21" x2="0" y2="-27" transform="rotate(${a})"/>`).join('')}</g><circle r="16" fill="${SUN}" stroke="${INK}" stroke-width="2"/></g></svg>`;
+      `<rect x="${[26, 156, 286][i]}" y="161" width="68" height="23" rx="5"/><text x="${[60, 190, 320][i]}" y="177">${h}</text></g>`).join('')}
+    <g class="sun"><g stroke="${CORAL}" stroke-width="3" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a =>
+      `<line x1="0" y1="-22" x2="0" y2="-28" transform="rotate(${a})"/>`).join('')}</g><circle r="16" fill="${SUN}"/></g></svg>`;
   const sky = $('sky').firstChild;
   function drawSky() {
     const pts = [0, 1, 2].map(h => sunAt(state.month, h)), [x, y, el] = pts[state.hour];
