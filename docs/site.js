@@ -93,6 +93,8 @@
   const compass = b => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.floor(((b + 22.5) % 360) / 45)];
   const nth = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
   const now = () => `${MONTHS[state.month]} at ${HOURS[state.hour]}`;
+  // "2nd shadiest" for the top half of the table, "3rd barest" for the bottom half, so nobody is "198th shadiest".
+  const place = (w, n) => w.rank === 1 ? 'The shadiest' : w.rank === n ? 'The barest' : w.rank <= n / 2 ? `${nth(w.rank)} shadiest` : `${nth(n - w.rank + 1)} barest`;
 
   await ready;
   const firstLabel = 'lake-names';
@@ -261,7 +263,7 @@
       el.innerHTML = `<button class="close" data-do="close" aria-label="Close">&times;</button>` +
         `<p class="kicker">Ward ${w.no}${w.seat ? `, ${esc(w.seat)}` : ''}</p><h2>${esc(w.name)}</h2>` +
         `<div class="big"><b style="background:${wardColour(v)};color:${onDark(WARD_STOPS, v)}">${Math.round(v)}%</b><span>of its street edges are in tree shade in ${now()}</span></div>` +
-        (w.rank ? `<p class="rank"><b>${nth(w.rank)}</b> shadiest of ${ranked.length} wards, by noon shade over the year</p>` : '') +
+        (w.rank ? `<p class="rank"><b>${place(w, ranked.length)}</b> of ${ranked.length} wards, by noon shade over the year</p>` : '') +
         bars([[esc(w.name), v, wardColour(v)], ['All of Bengaluru', cityNow, wardColour(cityNow)]]) +
         `<p class="note">${bestTime(i => w.shade[i])}</p>` +
         yearGrid(i => w.shade[i], wardColour, v2 => `${Math.round(v2)}%`) +
@@ -270,7 +272,8 @@
         `<div><b>${Math.round(w.km)}</b><span>km of streets</span></div></div>` +
         (w.shadiest ? `<p class="note">Shadiest street: <b>${esc(w.shadiest[0])}</b> (${w.shadiest[1]}%).` +
           (w.barest && w.barest[0] !== w.shadiest[0] ? ` Barest: <b>${esc(w.barest[0])}</b> (${w.barest[1]}%).` : '') + '</p>' : '') +
-        `<div class="btns"><button data-do="zoom">See its streets</button><button class="ghost" data-do="share">Copy link</button></div>`;
+        `<div class="btns"><button data-do="zoom">See its streets</button><button class="ghost" data-do="share">Copy link</button>` +
+        `<button class="ghost" data-open="guess">Guess your own ward</button></div>`;
     }
   }
   const clearPick = () => { state.pick = null; map.getSource('pick').setData({ type: 'FeatureCollection', features: [] }); };
@@ -288,7 +291,8 @@
   }
   const reveal = () => $('card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   $('card').onclick = e => {
-    const b = e.target.closest('[data-do],[data-ward],[data-m]'); if (!b) return;
+    const b = e.target.closest('[data-do],[data-ward],[data-m],[data-open]'); if (!b) return;
+    if (b.dataset.open) return document.dispatchEvent(new CustomEvent('shade:open', { detail: 'pick' }));
     if (b.dataset.ward) return selectWard(wardByNo(b.dataset.ward), 'ward');
     if (b.dataset.m !== undefined) { state.month = +b.dataset.m; state.hour = +b.dataset.h; stop(); return draw(); }
     if (b.dataset.do === 'close') { clearPick(); selectWard(null); }
@@ -303,7 +307,9 @@
     const day = [0, 1, 2].map(h => city.mean[m * 3 + h]), best = day.indexOf(Math.max(...day));
     const noonYear = SHORT.map((_, i) => city.mean[i * 3 + 1]), amYear = SHORT.map((_, i) => city.mean[i * 3]);
     const hi = amYear.indexOf(Math.max(...amYear)), lo = amYear.indexOf(Math.min(...amYear));
-    return finding(`${Math.round(city.no_shade[noon])}%`, `of Bengaluru's streets have almost no tree shade at noon in ${MONTHS[m]}. On average only ${Math.round(city.mean[noon])}% of a street's edge is shaded.`,
+    return (ranked.length ? `<article class="finding doors"><b>New here?</b><p>Guess how shady your ward is, or see what the map found in five steps.</p>` +
+        `<div class="acts"><button data-open="guess">Guess your ward</button><button data-open="story">The five-step story</button></div></article>` : '') +
+      finding(`${Math.round(city.no_shade[noon])}%`, `of Bengaluru's streets have almost no tree shade at noon in ${MONTHS[m]}. On average only ${Math.round(city.mean[noon])}% of a street's edge is shaded.`,
         `<button data-go="noon">Show noon</button>`) +
       (top ? finding(`${Math.round(top.noon)}% vs ${Math.round(bottom.noon)}%`, `Where you live matters. <b>${esc(top.name)}</b> is the shadiest ward at noon and <b>${esc(bottom.name)}</b> is the barest.`,
         `<button data-ward="${top.no}">Go to ${esc(top.name)}</button><button data-ward="${bottom.no}">Go to ${esc(bottom.name)}</button>`) : '') +
@@ -361,6 +367,7 @@
   $('view').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
+    if (d.open) return document.dispatchEvent(new CustomEvent('shade:open', { detail: d.open }));
     if (d.ward) return selectWard(wardByNo(d.ward), 'ward');
     if (d.hour !== undefined) return pickHour(+d.hour);
     if (d.street !== undefined) return flyToStreet(city.shadiest[+d.street]);
@@ -501,5 +508,7 @@
       map.once('idle', () => { const p = map.project(at), f = map.queryRenderedFeatures([[p.x - 10, p.y - 10], [p.x + 10, p.y + 10]], { layers: ['streets'] })[0]; if (f) pickStreet(f, { lng: at[0], lat: at[1] }); });
     }
   }
-  window.shade = { state, map, draw, selectWard, wards };
+  window.shade = { state, map, draw, selectWard, wards, ranked, city, wardColour, onDark, WARD_STOPS, wardAt, wardByNo, centre, bbox, nth, place, esc, toast, pickHour,
+    places: () => places, CITY, STREET_ZOOM, MONTHS, INK };
+  document.dispatchEvent(new CustomEvent('shade:ready'));        // the front door (intro.js) takes it from here
 })();

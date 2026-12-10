@@ -6,10 +6,15 @@ Bengaluru is a city people want to walk in and mostly can't at midday. Whether y
 
 **[Open the live site](https://nehanaveen13.github.io/india-shade-map/)**
 
+It opens with a question, not a map: pick where you live, **guess how much of your ward is in shade at noon**, and then see the real number, where your ward ranks out of 198, and a card you can share. After that, five steps tell what the map found, and then the whole map is yours to explore.
+
 ## What you can do with it
 
 | You want to | The site gives you |
 |---|---|
+| Find out about your own area first | Guess your ward's shade, then see the answer, your ward's rank and how far off you were |
+| Show someone | A picture card of your ward's result to share, with a link that opens on that ward |
+| Understand what the map found | A five-step story that moves the map: the city, a shady ward, the barest ward, the pattern between them, and your own ward |
 | See the city at a glance | All 198 wards coloured by shade, on a real street map |
 | Know where your ward stands | A scorecard: its shade right now, its rank out of 198, how it compares with the city, and its shadiest and barest street |
 | Look at your own street | Zoom in and every street is coloured. Tap one for its shade this month, the best time of day to walk it, and its whole year |
@@ -26,11 +31,12 @@ Bengaluru is a city people want to walk in and mostly can't at midday. Whether y
 3. **One month is not an answer.** The first plan was April only. The sun's angle changes the answer through the year, so every street has 36 scores (12 months, 3 times of day).
 4. **Lead with what it means.** A map is not a finding. The site opens on five plain statements drawn from the data, each of which moves the map.
 5. **Say what it can't do.** Tree shade only, from a tree map that is a few years old. Both are stated on the site, with a satellite view to check against.
-6. **Cut for now:** building shadows, more cities, and a shady walking route between two places. The route is the feature I'd most like next, and it needs a routing engine this site doesn't have.
+6. **A correct tool can still be boring.** The rebuilt site answered questions politely and nothing happened to you. So the first screen now asks you to guess before it tells you anything. Being wrong about your own ward is what makes the number matter, and the 48% against 2% gap became a story you are walked through, not a card in a tab.
+7. **Cut for now:** building shadows, more cities, and a shady walking route between two places. The route is the feature I'd most like next, and it needs a routing engine this site doesn't have.
 
 ## How I'd know it's working
 
-The number to watch is **how many visitors open a ward or street card**, because that is the moment the site becomes about their place. After that: how many use "Near me", and how many shared links get opened. None of this is measured yet. The site has no tracking, and a cookie-free counter is on the list below.
+The number to watch is **how many visitors finish the guess**, because that is the moment the site becomes about their place. After that: how many share their card, how many shared links get opened, and how many people reach the last step of the story. None of this is measured yet. The site has no tracking, and a cookie-free counter is on the list below.
 
 ## What I found
 
@@ -92,7 +98,7 @@ The same steps run on GitHub ([workflow](.github/workflows/build-city.yml)). Add
 
 ## Data and licences
 
-Code is MIT. Tree heights: Meta and World Resources Institute, High Resolution Canopy Height Maps. Streets: © OpenStreetMap contributors (ODbL). Map tiles: [OpenFreeMap](https://openfreemap.org), from OpenStreetMap data. Satellite imagery: Esri, Maxar, Earthstar Geographics. Ward shapes: the 198 BBMP wards of 2012, from [DataMeet](https://github.com/datameet/Municipal_Spatial_Data) (CC BY-SA 2.5 India). The wards have since been redrawn, and these are the ones most people still know by name.
+Code is MIT. Typeface: Bricolage Grotesque (SIL Open Font License), served from this repo. Tree heights: Meta and World Resources Institute, High Resolution Canopy Height Maps. Streets: © OpenStreetMap contributors (ODbL). Map tiles: [OpenFreeMap](https://openfreemap.org), from OpenStreetMap data. Satellite imagery: Esri, Maxar, Earthstar Geographics. Ward shapes: the 198 BBMP wards of 2012, from [DataMeet](https://github.com/datameet/Municipal_Spatial_Data) (CC BY-SA 2.5 India). The wards have since been redrawn, and these are the ones most people still know by name.
 
 Built with help from AI (Claude).
 

@@ -9,19 +9,20 @@
 <meta property="og:title" content="How shady is your street?">
 <meta property="og:description" content="Tree shade on every Bengaluru street and in every ward, for every month of the year.">
 <meta property="og:url" content="https://nehanaveen13.github.io/india-shade-map/">
+<meta property="og:image" content="https://nehanaveen13.github.io/india-shade-map/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFEFAE">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFD23F'/%3E%3Cpath d='M0 22 32 15v10a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z' fill='%23123F52'/%3E%3Ccircle cx='22' cy='9' r='5' fill='%23FF5A36'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" media="print" onload="this.media='all'">
+<link rel="preload" href="vendor/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="site.css?v=11">
+<link rel="stylesheet" href="site.css?v=13">
 </head>
 <body>
 <main id="stage">
   <div id="map" role="region" aria-label="Map of Bengaluru coloured by tree shade"></div>
   <p id="hint" aria-live="polite"></p>
+  <section id="story" hidden aria-live="polite"></section>
   <div id="mapui">
     <div id="base" class="seg" role="radiogroup" aria-label="Background">
       <button role="radio" data-base="map" aria-checked="true">Map</button><button role="radio" data-base="sat" aria-checked="false">Satellite</button>
@@ -71,10 +72,12 @@
     </footer>
   </div>
 </aside>
+<div id="intro" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="Guess your ward's shade"></div></div>
 <div id="toast" role="status" hidden></div>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/pmtiles.js"></script>
-<script src="site.js?v=11"></script>
+<script src="intro.js?v=1"></script>
+<script src="site.js?v=14"></script>
 </body>
 </html>
