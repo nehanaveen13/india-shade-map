@@ -1,6 +1,6 @@
 /* India shade map. The panel is half in sun and half in shade: flat blocks of colour, no outlines. */
 :root {
-  --sun: #FFD23F; --shade: #123F52; --shade-2: #1B4F65; --coral: #FF5A36; --mint: #2EC4B6; --deep: #14506E; --ink: #1B2B33; --cream: #FFF7E0;
+  --sun: #FFD23F; --butter: #FFEFAE; --shade: #123F52; --shade-2: #1B4F65; --coral: #FF5A36; --mint: #2EC4B6; --deep: #14506E; --ink: #1B2B33; --cream: #FFF7E0;
   --type: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --panel: 428px; --pad: 24px;
 }
@@ -34,7 +34,7 @@ p, h1, h2, h3 { margin: 0; }
 /* Panel */
 #panel { position: fixed; right: 0; top: 0; bottom: 0; width: var(--panel); overflow-y: auto; background: var(--shade); display: flex; flex-direction: column; }
 #panel > * { flex-shrink: 0; }
-.sunny { background: var(--sun); padding: var(--pad) var(--pad) 50px; display: flex; flex-direction: column; gap: 16px;
+.sunny { background: var(--butter); padding: var(--pad) var(--pad) 50px; display: flex; flex-direction: column; gap: 16px;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 28px)); }   /* ends on a slant, like the edge of a shadow */
 .shady { flex: 1; color: var(--cream); padding: 0 var(--pad) 20px; display: flex; flex-direction: column; gap: 16px; }
 
@@ -74,7 +74,7 @@ h1 { font: 800 34px/0.96 var(--type); letter-spacing: -0.025em; }
 .round { width: 40px; flex: none; border-radius: 8px; background: var(--coral); color: #fff; border: 0; font-size: 13px; }
 .round:hover { background: #E8451F; }
 #months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; flex: 1; }
-#months button { height: 32px; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, .55); border: 0; border-radius: 6px; }
+#months button { height: 32px; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, .75); border: 0; border-radius: 6px; }
 #months button:hover { background: #fff; }
 #months button[aria-checked="true"] { background: var(--ink); color: var(--sun); }
 #sunline { font-size: 15px; line-height: 1.4; }
