@@ -111,9 +111,25 @@
     map.addLayer({ id: 'ward-lines', type: 'line', source: 'wards',
       paint: { 'line-color': fade('#fff', INK), 'line-width': fade(1.2, 1), 'line-opacity': fade(0.9, 0.22) } }, firstLabel);
   }
-  map.addSource('streets', { type: 'vector',
-    // The build stamp in the address makes browsers fetch fresh tiles after every rebuild.
-    url: 'pmtiles://' + new URL(`data/bengaluru.pmtiles?v=${stamp}`, document.baseURI).href });
+  // The street tiles live in one file and the map asks for small byte ranges of it. GitHub's servers sometimes answer
+  // a range request with the whole file (when their cache is cold). The stock reader gives up at that point and the
+  // streets never appear, so this reader keeps the whole file and cuts out the part that was asked for.
+  class StreetFile {
+    constructor(url) { this.url = url; this.whole = null; }
+    getKey() { return this.url; }
+    async getBytes(offset, length, signal) {
+      if (this.whole) return { data: (await this.whole).slice(offset, offset + length) };
+      const r = await fetch(this.url, { signal, headers: { Range: `bytes=${offset}-${offset + length - 1}` } });
+      if (r.status === 206) return { data: await r.arrayBuffer() };
+      if (!r.ok) throw new Error(`Street tiles: the server answered ${r.status}`);
+      this.whole = r.arrayBuffer().catch(e => { this.whole = null; throw e; });
+      return { data: (await this.whole).slice(offset, offset + length) };
+    }
+  }
+  // The build stamp in the address makes browsers fetch fresh tiles after every rebuild.
+  const streetFile = new StreetFile(new URL(`data/bengaluru.pmtiles?v=${stamp}`, document.baseURI).href);
+  protocol.add(new pmtiles.PMTiles(streetFile));
+  map.addSource('streets', { type: 'vector', url: 'pmtiles://' + streetFile.url });
   const cls = (a, b, c, e) => ['match', ['get', 'c'], 0, a, 1, b, 2, c, e];
   const width = extra => ['interpolate', ['exponential', 1.6], ['zoom'],
     10, ['+', cls(1.7, 1.2, 0.8, 0.8), extra], 13, ['+', cls(3.2, 2.6, 2, 1.4), extra],
@@ -401,7 +417,9 @@
     map.getCanvas().style.cursor = over ? 'pointer' : '';
   });
   let viewTimer;
-  map.on('moveend', () => { legend(); if (state.tab === 'streets') { clearTimeout(viewTimer); viewTimer = setTimeout(view, 250); } });
+  let moved = false;
+  map.on('moveend', () => { legend(); moved = true; if (state.tab === 'streets') { clearTimeout(viewTimer); viewTimer = setTimeout(view, 250); } });
+  map.on('idle', () => { if (moved && state.tab === 'streets') { moved = false; view(); } });      // once the streets in view have finished loading
 
   // Fly somewhere, then select the street with this name nearest the middle of the screen.
   function pickNamed(streetName, at) {
@@ -452,7 +470,7 @@
     if (p[3] === 'ward') return selectWard(wardByNo(p[4]), 'ward');
     map.flyTo({ center: [p[1], p[2]], zoom: p[3] === 'area' ? 14.6 : 15.6, duration: 1200 });
     if (p[3] === 'street') pickNamed(p[0], [p[1], p[2]]);
-    else { state.tab = 'streets'; map.once('idle', view); }
+    else { state.tab = 'streets'; view(); }
   };
   $('hits').onclick = e => { const li = e.target.closest('li[data-i]'); if (li) choose(li); };
   $('hits').onkeydown = e => { if (e.key === 'Enter') { const li = e.target.closest('li[data-i]'); if (li) choose(li); } };
@@ -470,7 +488,7 @@
       state.tab = 'streets';
       map.flyTo({ center: at, zoom: 15.6, duration: 1400 });
       const w = wardAt(at);
-      map.once('idle', () => { if (w) selectWard(w, false); else view(); });
+      map.once('moveend', () => { if (w) selectWard(w, false); else view(); });
     }, () => { $('locate').textContent = 'Near me'; toast('Couldn\'t get your location. Search for your area instead.'); }, { enableHighAccuracy: true, timeout: 10000 });
   };
 
