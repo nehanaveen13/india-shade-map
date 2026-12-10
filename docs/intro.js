@@ -1,15 +1,23 @@
 /* The front door of the shade map: guess your ward's shade, see the answer, share it, then a five-step story.
    By Neha Naveen. Runs once site.js has loaded the map and the ward scores. */
+(function () {          // first visit: put the question up straight away, while the map and ward scores load behind it
+  let seen = false; try { seen = !!JSON.parse(localStorage.getItem('shade.seen')); } catch (e) { /* private mode */ }
+  if (seen || /[#&](w|s)=/.test(location.hash)) return;
+  const intro = document.getElementById('intro');
+  intro.querySelector('.sheet').innerHTML = '<h2>How much of your street is in shade at noon?</h2><p class="lede">Getting Bengaluru\'s wards ready.</p>';
+  intro.hidden = false; document.body.classList.add('door');
+})();
 document.addEventListener('shade:ready', () => {
   const S = window.shade, { map, state, wards, ranked, city, wardColour, nth, esc, toast } = S;
-  if (!ranked.length) return;
+  if (!ranked.length) { document.getElementById('intro').hidden = true; document.body.classList.remove('door'); return; }
   const $ = id => document.getElementById(id);
   const intro = $('intro'), sheet = intro.querySelector('.sheet'), story = $('story');
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
   const SITE = 'https://nehanaveen13.github.io/india-shade-map/';
   const SUN = '#FFD23F', BUTTER = '#FFEFAE', SHADE = '#123F52', INK = '#1B2B33', CREAM = '#FFF7E0', CORAL = '#FF5A36', MINT = '#2EC4B6';
   const top = ranked[0], bottom = ranked[ranked.length - 1];
-  const lush = ranked.find(w => w.km >= 50) || top;          // the story's shady example: the shadiest ward with a full grid of streets to look at
+  // The story's shady example: of the four shadiest wards, the one most densely packed with streets, so there is a full grid to look at.
+  const lush = ranked.slice(0, 4).sort((a, b) => b.km / Math.max(b.area, 0.1) - a.km / Math.max(a.area, 0.1))[0];
   const cityNoon = city.mean.filter((_, i) => i % 3 === 1).reduce((a, b) => a + b, 0) / 12;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pct = v => Math.round(v), N = ranked.length, place = w => S.place(w, N);
@@ -158,9 +166,9 @@ document.addEventListener('shade:ready', () => {
       `<div class="answer"><b id="num" style="background:${wardColour(mine.noon)};color:${S.onDark(S.WARD_STOPS, mine.noon)}">0%</b><span>of its street edges are in tree shade</span></div>` +
       `<p class="verdict">${verdict}</p>` +
       `<p class="rankline"><b>${place(mine)}</b> of ${N} wards. The city average is ${pct(cityNoon)}%.</p>` +
-      strip() + `<canvas id="mini" width="920" height="440" aria-hidden="true"></canvas>` +
+      strip() + `<canvas id="mini" width="920" height="300" aria-hidden="true"></canvas>` +
       `<div class="row three"><button class="primary" data-do="story">See why, in five steps</button><button class="ghost" data-do="share">Share this card</button><button class="plain" data-do="map">Go to the map</button></div>`;
-    drawWards($('mini').getContext('2d'), 0, 8, 920, 424, mine);
+    drawWards($('mini').getContext('2d'), 0, 6, 920, 288, mine);
     const num = $('num'), t0 = performance.now(), tick = now => { const k = still ? 1 : Math.min(1, (now - t0) / 900); num.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
@@ -207,7 +215,9 @@ document.addEventListener('shade:ready', () => {
   const pad = () => innerWidth > 820 ? { top: 40, bottom: 40, left: 440, right: 40 } : { top: 20, bottom: Math.round(innerHeight * 0.48), left: 16, right: 16 };
   const toWard = (w, streets) => {
     const box = S.bbox(w.geometry), cam = map.cameraForBounds(box, { padding: pad() });
-    map.flyTo({ center: box.getCenter(), zoom: streets ? Math.max(cam.zoom, S.STREET_ZOOM + 0.6) : Math.min(cam.zoom, S.STREET_ZOOM - 0.7), padding: pad(), duration: 2200 });
+    const p = pad();            // keep the ward clear of the story card by shifting where the centre lands
+    map.flyTo({ center: box.getCenter(), zoom: streets ? Math.max(cam.zoom, S.STREET_ZOOM + 0.6) : Math.min(cam.zoom, S.STREET_ZOOM - 0.7),
+      offset: [(p.left - p.right) / 2, (p.top - p.bottom) / 2], duration: 2200 });
   };
   const steps = () => [
     { head: `${pct(city.no_shade[state.month * 3 + 1])}% of Bengaluru's streets have almost no shade at noon`,
@@ -244,7 +254,6 @@ document.addEventListener('shade:ready', () => {
   function endStory(quiet) {
     if (at < 0) return;
     at = -1; story.hidden = true; showRings(false); document.body.classList.remove('story'); map.resize();
-    map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     if (!quiet) { if (mine) S.selectWard(mine, 'ward'); else { S.selectWard(null); map.fitBounds(S.CITY.bounds, { padding: 20, duration: 900 }); } }
   }
   story.addEventListener('click', e => {
