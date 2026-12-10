@@ -147,7 +147,9 @@ footer p { margin: 0 0 8px; }
 footer b { color: var(--cream); }
 
 /* Phones: the map stays on top, the panel scrolls under it. */
+@keyframes hint-out { to { opacity: 0; visibility: hidden; } }
 @media (max-width: 820px) {
+  #hint { animation: hint-out .5s 6s forwards; }        /* the map is small on a phone: show the tip, then get out of the way */
   :root { --pad: 16px; }
   html, body { height: auto; }
   #stage { position: sticky; inset: auto; top: 0; height: 46vh; z-index: 3; }
